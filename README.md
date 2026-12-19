@@ -62,6 +62,10 @@ TS_AUTHKEY=tskey-... scripts/setup-tailscale.sh [name]      # no browser (VM); k
 
 It does not coexist with the Tailscale app (cask): the script refuses to run if the app is installed.
 
+## Passwords
+
+Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-pass.sh`. See [docs/proton-pass-cli.md](docs/proton-pass-cli.md).
+
 ## Testing
 
 Try things on a throwaway macOS VM instead of your real Mac: see [docs/testing-with-tart.md](docs/testing-with-tart.md).
