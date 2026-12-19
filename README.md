@@ -32,6 +32,11 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 - Each Mac has its own key. Private keys and `known_hosts` are never shared.
 - Servers to register on = the aliases in `~/.ssh/config.local`.
 
+## Aliases
+
+`scripts/alias.sh install` once per Mac, then `ali add gs "git status -sb"`, `ali list`, `ali rm gs`. `ali` reloads the aliases in the current shell, no restart needed.
+Aliases live in `shell/aliases.zsh` (versioned; no secrets).
+
 ## Testing
 
 Try things on a throwaway macOS VM instead of your real Mac: see [docs/testing-with-tart.md](docs/testing-with-tart.md).

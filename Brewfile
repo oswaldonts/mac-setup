@@ -1,3 +1,5 @@
+brew "wireguard-tools"
+
 cask "chatgpt"
 cask "claude"
 cask "firefox"
