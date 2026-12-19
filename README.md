@@ -37,6 +37,20 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 `scripts/alias.sh install` once per Mac, then `ali add gs "git status -sb"`, `ali list`, `ali rm gs`. `ali` reloads the aliases in the current shell, no restart needed.
 Aliases live in `shell/aliases.zsh` (versioned; no secrets).
 
+## Firefox profiles
+
+```bash
+scripts/setup-firefox.sh            # wizard: asks name + icon (PNG), creates the profile and a Dock app, asks for another
+scripts/setup-firefox.sh restore    # new Mac: recreate every saved profile and app
+scripts/setup-firefox.sh login      # open each profile at the Sync sign-in page, one at a time
+scripts/setup-firefox.sh list
+```
+
+- The list of profiles is stored in `~/.config/mac-setup/firefox-profiles` (not in the repo, so the repo stays generic). Back it up, and keep your icon PNGs somewhere stable (e.g. iCloud).
+- Each profile gets `~/Applications/Firefox <name>.app` with your icon; drag it to the Dock.
+- Profiles made this way are classic named profiles (own folder, own instance); they do not appear in Firefox's own **Profiles** menu.
+- You type the credentials in Firefox; the script never handles them. Check your employer's policy before syncing work data to a personal account.
+
 ## Tailscale
 
 Uses the open-source `tailscale` formula (CLI + `tailscaled` service), managed from the terminal.
