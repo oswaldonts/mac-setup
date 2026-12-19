@@ -32,7 +32,7 @@ tart clone ghcr.io/cirruslabs/macos-tahoe-vanilla:latest mac-test
 ## Run it
 
 ```bash
-tart run mac-test --dir=mac-setup:/Users/oswaldo/projects/mac-setup:ro
+tart run mac-test --dir=mac-setup:$HOME/projects/mac-setup:ro
 ```
 
 Login is usually `admin` / `admin` (from the image build template; confirm on first boot).
