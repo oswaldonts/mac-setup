@@ -30,6 +30,8 @@ brew bundle --file="$REPO/Brewfile"
 cat <<'MSG'
 
 Done. Manual steps left:
-  - Open Tailscale and sign in (needed to reach the "dev" server).
+  - Sign in to Tailscale (needed to reach the "dev" server):
+      /Applications/Tailscale.app/Contents/MacOS/Tailscale up
+    (prints a login URL; open it in a browser)
   - Then run: scripts/setup-ssh.sh macmini
 MSG

@@ -7,7 +7,7 @@ Reproducible environment for my Macs. Small on purpose.
 ```bash
 git clone <repo-url> ~/projects/mac-setup && cd ~/projects/mac-setup
 scripts/setup-brew.sh                       # Homebrew + Brewfile
-# open Tailscale and sign in (manual)
+/Applications/Tailscale.app/Contents/MacOS/Tailscale up   # prints a login URL; sign in
 scripts/setup-ssh.sh macmini --generate     # asks for your servers (alias, IP, user, port), creates id_ed25519_macmini
 # authorize the key (see below), then:
 scripts/setup-ssh.sh macmini --publish      # copies the key to the servers / verifies access
