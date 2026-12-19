@@ -32,6 +32,10 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 - Each Mac has its own key. Private keys and `known_hosts` are never shared.
 - Servers to register on = the aliases in `~/.ssh/config.local`.
 
+## Testing
+
+Try things on a throwaway macOS VM instead of your real Mac: see [docs/testing-with-tart.md](docs/testing-with-tart.md).
+
 ## Rules
 
 - No secrets in Git.
