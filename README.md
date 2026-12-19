@@ -7,7 +7,7 @@ Reproducible environment for my Macs. Small on purpose.
 ```bash
 git clone <repo-url> ~/projects/mac-setup && cd ~/projects/mac-setup
 scripts/setup-brew.sh                       # Homebrew + Brewfile
-/Applications/Tailscale.app/Contents/MacOS/Tailscale up   # prints a login URL; sign in
+scripts/setup-tailscale.sh [device-name]   # sign in (see Tailscale below)
 scripts/setup-ssh.sh macmini --generate     # asks for your servers (alias, IP, user, port), creates id_ed25519_macmini
 # authorize the key (see below), then:
 scripts/setup-ssh.sh macmini --publish      # copies the key to the servers / verifies access
@@ -36,6 +36,17 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 
 `scripts/alias.sh install` once per Mac, then `ali add gs "git status -sb"`, `ali list`, `ali rm gs`. `ali` reloads the aliases in the current shell, no restart needed.
 Aliases live in `shell/aliases.zsh` (versioned; no secrets).
+
+## Tailscale
+
+Uses the open-source `tailscale` formula (CLI + `tailscaled` service), managed from the terminal.
+
+```bash
+scripts/setup-tailscale.sh [device-name]                    # prints a login URL; open it in any browser
+TS_AUTHKEY=tskey-... scripts/setup-tailscale.sh [name]      # no browser (VM); key from the admin console, never commit it
+```
+
+It does not coexist with the Tailscale app (cask): the script refuses to run if the app is installed.
 
 ## Testing
 
