@@ -2,9 +2,11 @@
 # Per-machine SSH key management. Idempotent. Never moves private keys.
 #
 #   setup-ssh.sh <name> --generate
-#       This Mac: links the shared config, asks for each server's HostName/User
-#       (saved in ~/.ssh/config.local, never committed) and creates
+#       This Mac: links the shared config, asks for your servers (alias, IP,
+#       user, port; saved in ~/.ssh/config.local, never committed) and creates
 #       id_ed25519_<name>. Does not touch any server.
+#   setup-ssh.sh --add-server
+#       Adds more servers to ~/.ssh/config.local.
 #   setup-ssh.sh <name> --publish
 #       This Mac: copies the public key to every server (needs some way in, or
 #       use --add-pubkey from another Mac). Re-run any time to verify.
@@ -24,34 +26,25 @@ info() { echo "==> $*"; }
 
 [[ -f "$REPO_CONFIG" ]] || die "missing $REPO_CONFIG"
 
-# Aliases defined in the repo config (no wildcards).
-repo_aliases() {
-  awk '$1=="Host"{for(i=2;i<=NF;i++) if($i !~ /[*?!]/) print $i}' "$REPO_CONFIG"
+# Server aliases = every non-wildcard "Host" in ~/.ssh/config and ~/.ssh/config.local.
+all_aliases() {
+  local f
+  for f in "$CONFIG" "$LOCAL"; do
+    [[ -f "$f" ]] && awk '$1=="Host"{for(i=2;i<=NF;i++) if($i !~ /[*?!]/) print $i}' "$f"
+  done | sort -u
 }
 
-# Optional: "# same-as: dev" above a "Host x" line makes x share dev's HostName/User.
-same_as() {
-  awk '/^# same-as:/{t=$3; next} $1=="Host"{if(t!="") print $2, t; t=""}' "$REPO_CONFIG"
-}
-
-# Aliases that need their own HostName/User (not a same-as alias).
-primary_aliases() {
-  local a
-  for a in $(repo_aliases); do
-    same_as | awk -v a="$a" '$1==a{f=1} END{exit !f}' || echo "$a"
-  done
-}
-
-# Servers to register on = one alias per distinct user@hostname.
+# One alias per distinct user@hostname:port.
 list_targets() {
-  local seen="" h user host key
-  for h in $(primary_aliases); do
+  local seen="" h user host port key
+  for h in $(all_aliases); do
     user=$(ssh -F "$CONFIG" -G "$h" | awk '$1=="user"{print $2}')
     host=$(ssh -F "$CONFIG" -G "$h" | awk '$1=="hostname"{print $2}')
+    port=$(ssh -F "$CONFIG" -G "$h" | awk '$1=="port"{print $2}')
     if [[ "$host" == "$h" ]]; then
-      echo "WARN: '$h' has no HostName in $CONFIG, skipping" >&2; continue
+      echo "WARN: '$h' has no HostName, skipping" >&2; continue
     fi
-    key="$user@$host"
+    key="$user@$host:$port"
     case " $seen " in *" $key "*) continue ;; esac
     seen="$seen $key"
     echo "$h"
@@ -80,21 +73,39 @@ install_config() {
   fi
 }
 
-# Asks for HostName/User of every alias missing from ~/.ssh/config.local.
-fill_local() {
-  [[ -t 0 || -r /dev/tty ]] || die "needs a terminal to ask for server details"
+# Interactively adds servers to ~/.ssh/config.local.
+add_servers() {
+  [[ -r /dev/tty ]] || die "needs a terminal to ask for server details"
   touch "$LOCAL"; chmod 600 "$LOCAL"
-  local a hn us extra
-  for a in $(primary_aliases); do
-    if grep -qE "^Host( .*)? $a( |\$)" "$LOCAL"; then continue; fi
-    echo "--- Server '$a'"
+  local a hn us pt more
+  while true; do
+    echo "--- New server"
+    read -r -p "    Alias (the name you will type, e.g. prod): " a </dev/tty
+    [[ "$a" =~ ^[A-Za-z0-9_-]+$ ]] || die "alias: letters, digits, - and _ only"
+    if all_aliases | grep -qx "$a"; then die "alias '$a' already exists"; fi
     read -r -p "    HostName / IP: " hn </dev/tty
     read -r -p "    User: " us </dev/tty
-    [[ -n "$hn" && -n "$us" && "$hn$us" != *[[:space:]]* ]] || die "HostName and User are required, without spaces"
-    extra="$(same_as | awk -v a="$a" '$2==a{printf " %s",$1}')"
-    printf 'Host %s%s\n    HostName %s\n    User %s\n\n' "$a" "$extra" "$hn" "$us" >> "$LOCAL"
+    read -r -p "    Port [22]: " pt </dev/tty
+    pt="${pt:-22}"
+    [[ -n "$hn" && -n "$us" && "$hn$us" != *[[:space:]]* && "$pt" =~ ^[0-9]+$ ]] \
+      || die "HostName and User are required, without spaces; Port must be a number"
+    printf 'Host %s\n    HostName %s\n    User %s\n    Port %s\n\n' "$a" "$hn" "$us" "$pt" >> "$LOCAL"
+    read -r -p "Add another server? [y/N] " more </dev/tty
+    [[ "$more" =~ ^[Yy]$ ]] || break
   done
-  info "server details saved in $LOCAL"
+  info "servers saved in $LOCAL"
+}
+
+# Records which key this Mac uses (so the shared config stays machine-agnostic).
+set_identity() {  # $1=key path
+  touch "$LOCAL"; chmod 600 "$LOCAL"
+  if grep -qF "IdentityFile $1" "$LOCAL"; then return 0; fi
+  if grep -q '^# identity$' "$LOCAL"; then
+    MANUAL+=("$LOCAL already has an '# identity' block for another key; edit it to: IdentityFile $1")
+    return 0
+  fi
+  printf '# identity\nHost *\n    IdentityFile %s\n\n' "$1" >> "$LOCAL"
+  info "identity: $1 saved in $LOCAL"
 }
 
 MANUAL=(); OK=(); FAIL=()
@@ -115,16 +126,23 @@ if [[ "${1:-}" == "--add-pubkey" ]]; then
   exit 0
 fi
 
+# ---- Mode: add servers ------------------------------------------------------
+if [[ "${1:-}" == "--add-server" ]]; then add_servers; exit 0; fi
+
 # ---- Modes: --generate / --publish ------------------------------------------
 NAME="${1:-}"; MODE="${2:-}"
 [[ "$NAME" =~ ^[a-z0-9]+$ && ( "$MODE" == "--generate" || "$MODE" == "--publish" ) ]] \
   || die "usage: $0 <name> --generate | --publish   (name: lowercase/digits, e.g. macmini)
+       $0 --add-server
        $0 --add-pubkey <file.pub | \"ssh-ed25519 AAAA...\">"
 KEY="$SSH_DIR/id_ed25519_$NAME"
 
 if [[ "$MODE" == "--generate" ]]; then
   install_config || true
-  if [[ -L "$CONFIG" && "$(readlink "$CONFIG")" == "$REPO_CONFIG" ]]; then fill_local; fi
+  if [[ -L "$CONFIG" && "$(readlink "$CONFIG")" == "$REPO_CONFIG" ]]; then
+    if [[ -z "$(all_aliases)" ]]; then add_servers; else info "servers: already defined ($(all_aliases | tr '\n' ' '))"; fi
+    set_identity "~/.ssh/id_ed25519_$NAME"
+  fi
 
   if [[ -f "$KEY" ]]; then
     info "key: $KEY already exists, left untouched"

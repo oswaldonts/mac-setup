@@ -1,8 +1,5 @@
-brew "herdr"
-
 cask "chatgpt"
 cask "claude"
-cask "comet"
 cask "firefox"
 cask "ghostty"
 cask "microsoft-teams"
