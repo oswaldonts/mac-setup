@@ -51,6 +51,18 @@ list_targets() {
   done
 }
 
+# Runs a command with a hard time limit (macOS has no `timeout`).
+# ssh's ConnectTimeout does not cover a stalled handshake, so we enforce it here.
+run_t() {  # $1=seconds, rest=command
+  local t="$1" p w rc; shift
+  "$@" & p=$!
+  ( sleep "$t"; pkill -P "$p" 2>/dev/null; kill "$p" 2>/dev/null ) & w=$!
+  wait "$p" 2>/dev/null; rc=$?
+  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null || true
+  [[ $rc -ge 128 ]] && echo "timed out after ${t}s (no answer from the server)" >&2
+  return $rc
+}
+
 # Appends a public key line to the server's authorized_keys, without duplicates.
 push_pubkey() {  # $1=alias  $2=public key line
   local h="$1" line="$2"
@@ -175,13 +187,15 @@ PUB="$(head -n1 "$KEY.pub")"
 info "registering the public key on each server"
 for h in $(list_targets); do
   echo "--- $h"
-  if ssh -n -F "$CONFIG" -o BatchMode=yes -o ConnectTimeout=10 -o IdentitiesOnly=yes -i "$KEY" "$h" true 2>/dev/null; then
+  if run_t 20 ssh -n -F "$CONFIG" -o BatchMode=yes -o ConnectTimeout=10 -o IdentitiesOnly=yes -i "$KEY" "$h" true 2>/dev/null; then
     echo "already authorized"; OK+=("$h"); continue
   fi
-  if push_pubkey "$h" "$PUB" 2>/dev/null \
-     && ssh -n -F "$CONFIG" -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$h" true 2>/dev/null; then
+  echo "not authorized yet; trying to copy the key (timeout 10s; may ask for a password)..."
+  if out="$(run_t 60 push_pubkey "$h" "$PUB" 2>&1)" \
+     && run_t 20 ssh -n -F "$CONFIG" -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$h" true 2>/dev/null; then
     OK+=("$h")
   else
+    echo "failed: $(printf '%s' "$out" | tail -n1)"
     FAIL+=("$h")
   fi
 done
