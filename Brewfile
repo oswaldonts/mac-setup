@@ -1,4 +1,5 @@
 tap "protonpass/tap"
+brew "herdr"
 brew "protonpass/tap/pass-cli"
 brew "tailscale"
 brew "wireguard-tools"
