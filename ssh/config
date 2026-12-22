@@ -10,4 +10,3 @@ Host *
     UseKeychain yes
     IdentitiesOnly yes
     StrictHostKeyChecking accept-new
-    SetEnv TERM=xterm-256color

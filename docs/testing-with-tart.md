@@ -48,7 +48,7 @@ ssh admin@$(tart ip mac-test)         # terminal 2: log in (password: admin)
 
 - Ghostty sets `TERM=xterm-ghostty`, which the VM does not know (`unknown terminal type`).
   Override it for plain `ssh` commands: `ssh -o SetEnv=TERM=xterm-256color admin@$(tart ip mac-test)`.
-  (The shared `ssh/config` already does this for your own servers via `Host *`.)
+  (For your own servers, Ghostty's `ssh-terminfo` integration in `dotfiles/ghostty/config` handles it.)
 - A running VM keeps a CPU core busy and warms up the Mac. Stop it when you are done: `tart stop mac-test`.
 - The shared folder (`--dir=...`) works in this mode too: add it to the `tart run` command.
 - Use `scp -r <repo> admin@$(tart ip mac-test):~/` to copy files in.
