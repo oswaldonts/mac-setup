@@ -1,0 +1,19 @@
+# Let Option compose accents (Option+e then a -> á) instead of acting as Alt
+macos-option-as-alt = false
+
+# Option+Delete / Option+Left / Option+Right: word editing like a normal editor
+keybind = alt+backspace=text:\x1b\x7f
+keybind = alt+left=esc:b
+keybind = alt+right=esc:f
+
+# Cmd+Z / Cmd+Shift+Z: undo / redo in the shell line editor (zsh, see ~/.zshrc)
+keybind = cmd+z=text:\x1f
+keybind = cmd+shift+z=text:\x18\x1f
+
+# Cmd+Option+Left / Right: previous / next tab
+keybind = cmd+alt+left=previous_tab
+keybind = cmd+alt+right=next_tab
+
+# SSH: install xterm-ghostty terminfo on the remote (falls back to xterm-256color),
+# so nano/vim/etc. work on any host, even by IP. Replaces SetEnv TERM in ssh config.
+shell-integration-features = ssh-env,ssh-terminfo

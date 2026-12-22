@@ -1,0 +1,18 @@
+onboarding = false
+
+[theme]
+name = "tokyo-night"
+auto_switch = false
+
+[ui]
+sidebar_collapsed_mode = "hidden"
+sidebar_start_collapsed = true
+
+# Prefix-free shortcuts for everyday moves (ctrl+alt is free in macOS and Ghostty).
+# The prefix versions keep working.
+[keys]
+previous_tab = ["prefix+p", "ctrl+alt+[", "ctrl+alt+left"]
+next_tab = ["prefix+n", "ctrl+alt+]", "ctrl+alt+right"]
+new_tab = ["prefix+c", "ctrl+alt+c"]
+switch_tab = ["prefix+1..9", "ctrl+alt+1..9"]
+goto = ["prefix+g", "ctrl+alt+g"]
