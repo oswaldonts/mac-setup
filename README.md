@@ -81,7 +81,7 @@ Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-p
 
 ## Testing
 
-Try things on a throwaway macOS VM instead of your real Mac: see [docs/testing-with-tart.md](docs/testing-with-tart.md).
+Try things on a throwaway macOS VM instead of your real Mac: see [docs/tart.md](docs/tart.md).
 
 ## Rules
 
