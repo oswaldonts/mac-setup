@@ -45,6 +45,7 @@ scripts/setup-dotfiles.sh    # links Ghostty's and herdr's config, loads the zsh
 
 - `dotfiles/ghostty/config`: Option composes accents (`Option+e`, then the vowel), `Option+Delete` / `Option+←/→` move by words, `Cmd+Z` / `Cmd+Shift+Z` undo / redo in the shell line, `Cmd+Option+←/→` switch tabs, `Cmd+K` clears the screen (sends `ctrl+l`); every Ghostty window opens herdr (`command = /opt/homebrew/bin/herdr`; escape hatch: `ghostty -e zsh`); `ssh` installs the `xterm-ghostty` terminfo on any server (or falls back to `xterm-256color`), so `nano` works even when connecting by IP.
 - `dotfiles/herdr/config.toml`: theme, a hidden sidebar and prefix-free shortcuts (`ctrl+alt+`: `t` new / `shift+t` rename / `x` close tab, `d` split right, `h` / `l` move between panes, `g` goto, `[` `]` or arrows switch tabs). Guide: [docs/herdr.md](docs/herdr.md).
+- Claude Code notes (sessions, background sessions, `!` shell mode): [docs/claude-code.md](docs/claude-code.md).
 - `dotfiles/zsh/keybindings.zsh`: the `redo` key that `Cmd+Shift+Z` sends.
 - `dotfiles/claude/settings.json`: only the Claude Code settings I want everywhere (`respondToBashCommands: false`: `!` commands don't get a reply). The script **merges** these keys into `~/.claude/settings.json` and leaves the rest of that file alone (it holds per-machine things like hooks).
 - It never overwrites a different existing file; it tells you how to switch. Reload Ghostty with `Cmd+Shift+,`.
