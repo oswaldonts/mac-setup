@@ -40,12 +40,13 @@ Aliases live in `shell/aliases.zsh` (versioned; no secrets).
 ## Dotfiles
 
 ```bash
-scripts/setup-dotfiles.sh    # links Ghostty's and herdr's config, loads the zsh keybindings from ~/.zshrc
+scripts/setup-dotfiles.sh    # links Ghostty's and herdr's config, loads the zsh keybindings from ~/.zshrc, merges the Claude Code settings
 ```
 
 - `dotfiles/ghostty/config`: Option composes accents (`Option+e`, then the vowel), `Option+Delete` / `Option+←/→` move by words, `Cmd+Z` / `Cmd+Shift+Z` undo / redo in the shell line, `Cmd+Option+←/→` switch tabs; `ssh` installs the `xterm-ghostty` terminfo on any server (or falls back to `xterm-256color`), so `nano` works even when connecting by IP.
 - `dotfiles/herdr/config.toml`: theme and a hidden sidebar (`prefix+b` toggles it).
 - `dotfiles/zsh/keybindings.zsh`: the `redo` key that `Cmd+Shift+Z` sends.
+- `dotfiles/claude/settings.json`: only the Claude Code settings I want everywhere (`respondToBashCommands: false`: `!` commands don't get a reply). The script **merges** these keys into `~/.claude/settings.json` and leaves the rest of that file alone (it holds per-machine things like hooks).
 - It never overwrites a different existing file; it tells you how to switch. Reload Ghostty with `Cmd+Shift+,`.
 
 ## Firefox profiles

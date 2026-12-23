@@ -5,6 +5,7 @@
 #       - ~/.config/ghostty/config  -> symlink to dotfiles/ghostty/config
 #       - ~/.config/herdr/config.toml -> symlink to dotfiles/herdr/config.toml
 #       - ~/.zshrc                  -> adds one line that sources dotfiles/zsh/keybindings.zsh
+#       - ~/.claude/settings.json   -> merges ONLY the keys in dotfiles/claude/settings.json (the rest of that file is left alone)
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,6 +38,25 @@ else
   printf '\n# mac-setup keybindings\n%s\n' "$LINE" >> "$HOME/.zshrc"
   info "~/.zshrc: added keybindings (run: source ~/.zshrc)"
 fi
+
+# Claude Code settings: merge only our keys; the file also holds machine-specific things (hooks, theme...).
+python3 - "$REPO/dotfiles/claude/settings.json" "$HOME/.claude/settings.json" <<'PY'
+import json, os, sys
+src, dst = sys.argv[1], sys.argv[2]
+want = json.load(open(src))
+have = json.load(open(dst)) if os.path.exists(dst) else {}
+changed = [k for k, v in want.items() if have.get(k) != v]
+if not changed:
+    print("==> ~/.claude/settings.json: already has", ", ".join(want))
+else:
+    have.update({k: want[k] for k in changed})
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    tmp = dst + ".tmp"
+    json.dump(have, open(tmp, "w"), indent=2, ensure_ascii=False)
+    open(tmp, "a").write("\n")
+    os.replace(tmp, dst)
+    print("==> ~/.claude/settings.json: set", ", ".join(changed))
+PY
 
 if ((${#MANUAL[@]})); then
   echo; echo "Needs your attention:"
