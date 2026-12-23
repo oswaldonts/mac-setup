@@ -13,6 +13,15 @@ sidebar_start_collapsed = true
 [keys]
 previous_tab = ["prefix+p", "ctrl+alt+[", "ctrl+alt+left"]
 next_tab = ["prefix+n", "ctrl+alt+]", "ctrl+alt+right"]
-new_tab = ["prefix+c", "ctrl+alt+c"]
+new_tab = ["prefix+c", "ctrl+alt+c", "ctrl+alt+t"]
+rename_tab = ["prefix+shift+t", "ctrl+alt+shift+t"]
+close_tab = ["prefix+shift+x", "ctrl+alt+x"]
+split_vertical = ["prefix+v", "ctrl+alt+d"]
+focus_pane_left = ["prefix+h", "ctrl+alt+h"]
+focus_pane_right = ["prefix+l", "ctrl+alt+l"]
 switch_tab = ["prefix+1..9", "ctrl+alt+1..9"]
 goto = ["prefix+g", "ctrl+alt+g"]
+
+# In-app toast when a background agent finishes or needs input (tested: herdr, terminal and system all work).
+[ui.toast]
+delivery = "herdr"

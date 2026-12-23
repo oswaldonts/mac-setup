@@ -10,6 +10,10 @@ keybind = alt+right=esc:f
 keybind = cmd+z=text:\x1f
 keybind = cmd+shift+z=text:\x18\x1f
 
+# Cmd+K: clear the screen. Sends ctrl+l to the app, so it works inside herdr panes
+# (Ghostty's own clear_screen would only clear Ghostty's view of herdr).
+keybind = cmd+k=text:\x0c
+
 # Cmd+Option+Left / Right: previous / next tab
 keybind = cmd+alt+left=previous_tab
 keybind = cmd+alt+right=next_tab
@@ -17,3 +21,7 @@ keybind = cmd+alt+right=next_tab
 # SSH: install xterm-ghostty terminfo on the remote (falls back to xterm-256color),
 # so nano/vim/etc. work on any host, even by IP. Replaces SetEnv TERM in ssh config.
 shell-integration-features = ssh-env,ssh-terminfo
+
+# Always open herdr (it runs zsh in its panes). Absolute path: the Dock launches Ghostty with a minimal PATH.
+# Escape hatch if herdr breaks: `ghostty -e zsh`, or comment this line.
+command = /opt/homebrew/bin/herdr
