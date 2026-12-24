@@ -76,7 +76,7 @@ It does not coexist with the Tailscale app (cask): the script refuses to run if 
 
 ## Passwords
 
-Proton Pass CLI lives only in the Nix VM (`nix/darwin.nix`), not on the host. Log in once per VM: `scripts/vm.sh ssh`, then `~/mac-setup/scripts/setup-proton-pass.sh`. The VM is headless, so a Personal Access Token (`pass-cli login --pat`) may be easier than the browser login. See [docs/proton-pass-cli.md](docs/proton-pass-cli.md).
+Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-pass.sh`. See [docs/proton-pass-cli.md](docs/proton-pass-cli.md).
 
 ## Testing
 

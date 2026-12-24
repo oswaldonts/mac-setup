@@ -1,6 +1,8 @@
 tap "openai/tools"
+tap "protonpass/tap"
 brew "herdr"
 brew "tart"
+brew "protonpass/tap/pass-cli"
 brew "tailscale"
 brew "wireguard-tools"
 

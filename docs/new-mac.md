@@ -7,7 +7,7 @@ Goal: replacing or resetting a Mac costs nothing. Everything is either in this r
 | | Host Mac | Disposable VM (Tart) |
 | --- | --- | --- |
 | Managed with | Homebrew (`Brewfile`) + scripts | Nix (`flake.nix`, `nix/`) |
-| Holds | Apps (casks), VPN (Tailscale, WireGuard), Ghostty and herdr config, SSH keys, Firefox profiles | Command-line tools (herdr, Claude Code, Codex, `pass-cli`, which is not on the host); used as a headless server (`--no-graphics`) |
+| Holds | Apps (casks), VPN (Tailscale, WireGuard), Ghostty and herdr config, SSH keys, Firefox profiles | Command-line tools (herdr, Claude Code, Codex, `pass-cli`); used as a headless server (`--no-graphics`) |
 | Lifetime | Years | Minutes: `scripts/vm.sh up` / `down` |
 
 Nix never runs on the host. The flake describes the VM only.
@@ -18,7 +18,7 @@ Nix never runs on the host. The flake describes the VM only.
 | --- | --- | --- |
 | Apps and Mac config | this repo | the steps in section 3 |
 | Project code | your Git remotes | `git clone` |
-| Passwords and secrets | Proton Pass | inside the VM: `scripts/setup-proton-pass.sh`, then log in |
+| Passwords and secrets | Proton Pass | `scripts/setup-proton-pass.sh`, then log in |
 | Firefox bookmarks, passwords | Firefox Sync | `scripts/setup-firefox.sh restore`, then `login` |
 | SSH keys | one per Mac, never copied | `scripts/setup-ssh.sh --generate`, then authorize and `--publish` (README) |
 | Firefox profile list and icons | `~/.config/mac-setup/firefox-profiles` and your PNGs | **not in the repo**: back them up (e.g. iCloud) |
@@ -33,6 +33,7 @@ git clone https://github.com/oswaldonts/mac-setup.git ~/projects/mac-setup && cd
 scripts/setup-brew.sh          # Homebrew + Brewfile (apps and formulae)
 scripts/setup-dotfiles.sh      # Ghostty, herdr, zsh keybinding, Claude Code settings
 scripts/setup-ssh.sh <name> --generate   # then authorize the key and --publish (see README)
+scripts/setup-proton-pass.sh   # log in to Proton Pass
 scripts/setup-firefox.sh restore
 ```
 

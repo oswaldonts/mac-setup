@@ -31,5 +31,6 @@ cat <<'MSG'
 
 Done. Manual steps left:
   - Sign in to Tailscale (needed to reach your servers): scripts/setup-tailscale.sh [device-name]
+  - Sign in to Proton Pass: scripts/setup-proton-pass.sh
   - Then run: scripts/setup-ssh.sh <name> --generate   (see README)
 MSG
