@@ -11,8 +11,6 @@
     claude-code
     codex
     herdr
-    tailscale
-    wireguard-tools
     proton-pass-cli
   ];
 

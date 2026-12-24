@@ -7,7 +7,7 @@ Goal: replacing or resetting a Mac costs nothing. Everything is either in this r
 | | Host Mac | Disposable VM (Tart) |
 | --- | --- | --- |
 | Managed with | Homebrew (`Brewfile`) + scripts | Nix (`flake.nix`, `nix/`) |
-| Holds | Apps (casks), Ghostty and herdr config, SSH keys, Firefox profiles | Command-line tools, Claude Code, Codex; used as a headless server (`--no-graphics`) |
+| Holds | Apps (casks), VPN (Tailscale, WireGuard), Ghostty and herdr config, SSH keys, Firefox profiles | Command-line tools (herdr, Claude Code, Codex, `pass-cli`); used as a headless server (`--no-graphics`) |
 | Lifetime | Years | Minutes: `scripts/vm.sh up` / `down` |
 
 Nix never runs on the host. The flake describes the VM only.
@@ -41,7 +41,7 @@ scripts/setup-firefox.sh restore
 
 ## 4. The VM
 
-Needs Tart on the host: install it as in [docs/tart.md](tart.md). It is not in the `Brewfile` yet.
+Needs Tart on the host: it is in the `Brewfile` (tap `openai/tools`); see [docs/tart.md](tart.md). If Homebrew calls the tap untrusted: `brew trust openai/tools`.
 
 ```bash
 scripts/vm.sh up        # a fresh macOS VM with Nix and the flake applied
