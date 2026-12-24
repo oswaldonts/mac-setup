@@ -34,8 +34,7 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 
 ## Aliases
 
-`scripts/alias.sh install` once per Mac, then `ali add gs "git status -sb"`, `ali list`, `ali rm gs`. `ali` reloads the aliases in the current shell, no restart needed.
-Aliases live in `shell/aliases.zsh` (versioned; no secrets).
+Declared in `nix/home.nix` under `programs.zsh.shellAliases` (versioned; no secrets), then applied with `darwin-rebuild switch`.
 
 ## Dotfiles
 
