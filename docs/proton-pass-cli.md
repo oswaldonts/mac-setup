@@ -1,12 +1,12 @@
 # Proton Pass CLI (`pass-cli`)
 
-Command-line access to Proton Pass. Installed from the official tap (`protonpass/tap`, in the Brewfile).
+Command-line access to Proton Pass. Installed in the Nix VM from nixpkgs (`proton-pass-cli`, in `nix/darwin.nix`); it is not on the host.
 Docs: https://protonpass.github.io/pass-cli/
 
 > Everything below comes from `pass-cli --help` (version 2.8.2). Anything marked *unverified* was not
 > tested against a real account. When in doubt: `pass-cli <command> --help`.
 
-## 1. Log in (manual, once per Mac; or run `scripts/setup-proton-pass.sh`)
+## 1. Log in (manual, once per VM; or run `scripts/setup-proton-pass.sh` inside it)
 
 ```bash
 pass-cli login          # opens a web login in the browser
