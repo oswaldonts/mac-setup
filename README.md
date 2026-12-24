@@ -32,10 +32,6 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 - Each Mac has its own key. Private keys and `known_hosts` are never shared.
 - Servers to register on = the aliases in `~/.ssh/config.local`.
 
-## Aliases
-
-Only inside the Nix VM: declared in `nix/home.nix` under `programs.zsh.shellAliases` (versioned; no secrets), applied with `scripts/vm.sh switch`. The host does not use Nix.
-
 ## Dotfiles
 
 ```bash
@@ -80,16 +76,7 @@ Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-p
 
 ## Testing
 
-Try things on a throwaway macOS VM instead of your real Mac: see [docs/tart.md](docs/tart.md).
-
-Disposable headless VM for the command-line tools (Nix + `nix-darwin` + `home-manager`, config in `flake.nix` and `nix/`). Nix runs only in the VM; the host keeps Homebrew:
-
-```bash
-scripts/vm.sh up        # clone a fresh macOS VM, install Nix, apply the flake (.#mac); ~2 min once the image is cached
-scripts/vm.sh ssh       # open a shell in it
-scripts/vm.sh switch    # copy the repo again and re-apply after editing it
-scripts/vm.sh down      # stop and delete it
-```
+Try things on a throwaway macOS VM instead of your real Mac (new dependencies, scripts): see [docs/tart.md](docs/tart.md).
 
 ## Rules
 
