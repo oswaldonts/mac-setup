@@ -3,6 +3,7 @@
 #
 #   vm.sh up [name]      create the VM, boot it, install Nix, apply the flake (.#mac). Default name: mac-vm
 #   vm.sh switch [name]  copy the repo again and re-apply the flake (after editing it)
+#   vm.sh update [name]  nix flake update inside the VM, apply it, and bring the new flake.lock back to the repo
 #   vm.sh ssh [name]     open a shell in the VM
 #   vm.sh down [name]    stop and DELETE the VM
 #
@@ -94,6 +95,17 @@ case "$cmd" in
     copy_repo
     apply_flake
     ;;
+  update)
+    [[ "$(vm_state)" == running ]] || die "VM $NAME is not running (scripts/vm.sh up $NAME)"
+    copy_repo
+    info "updating flake.lock"
+    vm "export PATH=$NIXBIN:\$PATH; cd ~/mac-setup && nix flake update"
+    apply_flake
+    # Only after the new versions built and applied do we overwrite the lock in the repo.
+    vm 'cat ~/mac-setup/flake.lock' > "$REPO/flake.lock.new"
+    mv "$REPO/flake.lock.new" "$REPO/flake.lock"
+    info "flake.lock updated in the repo; review with git diff and commit it"
+    ;;
   ssh)
     exec ssh "${SSH_OPTS[@]}" "admin@$(vm_ip)"
     ;;
@@ -103,7 +115,7 @@ case "$cmd" in
     info "deleted $NAME"
     ;;
   *)
-    sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

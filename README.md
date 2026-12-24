@@ -88,6 +88,7 @@ Disposable headless VM for the command-line tools (Nix + `nix-darwin` + `home-ma
 scripts/vm.sh up        # clone a fresh macOS VM, install Nix, apply the flake (.#mac); ~2 min once the image is cached
 scripts/vm.sh ssh       # open a shell in it
 scripts/vm.sh switch    # copy the repo again and re-apply after editing it
+scripts/vm.sh update    # nix flake update inside the VM, apply it, and bring the new flake.lock back
 scripts/vm.sh down      # stop and delete it
 ```
 
