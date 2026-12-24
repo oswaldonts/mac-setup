@@ -5,7 +5,7 @@ Reproducible environment for my Macs. Small on purpose.
 ## New Mac
 
 ```bash
-git clone <repo-url> ~/projects/mac-setup && cd ~/projects/mac-setup
+git clone https://github.com/oswaldonts/mac-setup.git ~/projects/mac-setup && cd ~/projects/mac-setup
 scripts/setup-brew.sh                       # Homebrew + Brewfile
 scripts/setup-tailscale.sh [device-name]   # sign in (see Tailscale below)
 scripts/setup-ssh.sh macmini --generate     # asks for your servers (alias, IP, user, port), creates id_ed25519_macmini
@@ -13,7 +13,7 @@ scripts/setup-ssh.sh macmini --generate     # asks for your servers (alias, IP, 
 scripts/setup-ssh.sh macmini --publish      # copies the key to the servers / verifies access
 ```
 
-All scripts are idempotent. They never overwrite keys or a different `~/.ssh/config`.
+All scripts are idempotent. They never overwrite keys or a different `~/.ssh/config`. The full checklist (what lives where, what to back up): [docs/new-mac.md](docs/new-mac.md).
 
 ## Authorizing the new key
 
@@ -34,7 +34,7 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 
 ## Aliases
 
-Declared in `nix/home.nix` under `programs.zsh.shellAliases` (versioned; no secrets), then applied with `darwin-rebuild switch`.
+Only inside the Nix VM: declared in `nix/home.nix` under `programs.zsh.shellAliases` (versioned; no secrets), applied with `scripts/vm.sh switch`. The host does not use Nix.
 
 ## Dotfiles
 
@@ -82,7 +82,7 @@ Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-p
 
 Try things on a throwaway macOS VM instead of your real Mac: see [docs/tart.md](docs/tart.md).
 
-Disposable Mac from this repo (Nix + `nix-darwin` + `home-manager`, config in `flake.nix` and `nix/`):
+Disposable headless VM for the command-line tools (Nix + `nix-darwin` + `home-manager`, config in `flake.nix` and `nix/`). Nix runs only in the VM; the host keeps Homebrew:
 
 ```bash
 scripts/vm.sh up        # clone a fresh macOS VM, install Nix, apply the flake (.#mac); ~2 min once the image is cached
