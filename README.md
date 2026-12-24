@@ -82,6 +82,15 @@ Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-p
 
 Try things on a throwaway macOS VM instead of your real Mac: see [docs/tart.md](docs/tart.md).
 
+Disposable Mac from this repo (Nix + `nix-darwin` + `home-manager`, config in `flake.nix` and `nix/`):
+
+```bash
+scripts/vm.sh up        # clone a fresh macOS VM, install Nix, apply the flake (.#mac); ~2 min once the image is cached
+scripts/vm.sh ssh       # open a shell in it
+scripts/vm.sh switch    # copy the repo again and re-apply after editing it
+scripts/vm.sh down      # stop and delete it
+```
+
 ## Rules
 
 - No secrets in Git.
