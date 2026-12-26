@@ -2,6 +2,10 @@
 
 Reproducible environment for my Macs. Small on purpose.
 
+## The `mac-setup` command
+
+Every script in `scripts/` is also available as `mac-setup <command>` (`brew`, `dotfiles`, `tailscale`, `ssh`, `firefox`, `vpn`); run `mac-setup help`. It is on your PATH after `scripts/setup-dotfiles.sh` and a new shell. Arguments pass through, e.g. `mac-setup ssh macmini --generate`.
+
 ## New Mac
 
 ```bash
@@ -70,13 +74,28 @@ TS_AUTHKEY=tskey-... scripts/setup-tailscale.sh [name]      # no browser (VM); k
 
 It does not coexist with the Tailscale app (cask): the script refuses to run if the app is installed.
 
+## VPN (Proton VPN over WireGuard)
+
+```bash
+mac-setup vpn template proton-us        # asks for the values, writes $(brew --prefix)/etc/wireguard/proton-us.conf (mode 600)
+mac-setup vpn up                         # also: down, status; `vpn up` is a shortcut (name only needed if you have several configs)
+```
+
+`proton-us` is just a name you choose (it becomes the file name and the interface); it is not a Proton setting. Without the helper: `sudo wg-quick up proton-us`.
+
+`wireguard/proton.conf.template` is public and has no secrets. The script asks for the PrivateKey (hidden), Address, DNS, peer PublicKey, Endpoint, AllowedIPs and keepalive; most have Proton's defaults. Get the values from Proton VPN web > Downloads > WireGuard configuration. The generated file stays outside the repo and `*.conf` is git-ignored.
+
 ## Passwords
 
+<!-- Not used for now (commented out in the Brewfile).
 Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-pass.sh`. See [docs/proton-pass-cli.md](docs/proton-pass-cli.md).
+-->
 
 ## Testing
 
+<!-- Not used for now (commented out in the Brewfile).
 Try things on a throwaway macOS VM instead of your real Mac (new dependencies, scripts): see [docs/tart.md](docs/tart.md).
+-->
 
 ## Rules
 

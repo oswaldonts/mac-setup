@@ -1,0 +1,12 @@
+# Template for a Proton VPN WireGuard config. Rendered by scripts/setup-wireguard.sh.
+# No secrets here: the private key is asked for at run time and never stored in the repo.
+[Interface]
+PrivateKey = @PRIVATE_KEY@
+Address = @ADDRESS@
+DNS = @DNS@
+
+[Peer]
+PublicKey = @PEER_PUBLIC_KEY@
+AllowedIPs = @ALLOWED_IPS@
+Endpoint = @ENDPOINT@
+PersistentKeepalive = @KEEPALIVE@

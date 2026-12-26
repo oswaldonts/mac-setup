@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Installs Homebrew (if missing) and everything in the Brewfile. Idempotent.
+#
+#   setup-brew.sh
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,6 +33,5 @@ cat <<'MSG'
 
 Done. Manual steps left:
   - Sign in to Tailscale (needed to reach your servers): scripts/setup-tailscale.sh [device-name]
-  - Sign in to Proton Pass: scripts/setup-proton-pass.sh
   - Then run: scripts/setup-ssh.sh <name> --generate   (see README)
 MSG

@@ -5,6 +5,7 @@
 #       - ~/.config/ghostty/config  -> symlink to dotfiles/ghostty/config
 #       - ~/.config/herdr/config.toml -> symlink to dotfiles/herdr/config.toml
 #       - ~/.zshrc                  -> adds one line that sources dotfiles/zsh/keybindings.zsh
+#       - ~/.zshrc                  -> also sources dotfiles/zsh/mac-setup.zsh (the `mac-setup` command on PATH, and `vpn`)
 #       - ~/.claude/settings.json   -> merges ONLY the keys in dotfiles/claude/settings.json (the rest of that file is left alone)
 set -euo pipefail
 
@@ -37,6 +38,18 @@ if grep -qsF "$LINE" "$HOME/.zshrc"; then
 else
   printf '\n# mac-setup keybindings\n%s\n' "$LINE" >> "$HOME/.zshrc"
   info "~/.zshrc: added keybindings (run: source ~/.zshrc)"
+fi
+
+# Replaces the old vpn.zsh lines (this file used to be dotfiles/zsh/vpn.zsh).
+if grep -qs 'dotfiles/zsh/vpn.zsh' "$HOME/.zshrc"; then
+  sed -i '' -e '/# mac-setup vpn command/d' -e '/dotfiles\/zsh\/vpn.zsh/d' "$HOME/.zshrc"
+fi
+LINE="source \"$REPO/dotfiles/zsh/mac-setup.zsh\""
+if grep -qsF "$LINE" "$HOME/.zshrc"; then
+  info "~/.zshrc: mac-setup command already loaded"
+else
+  printf '\n# mac-setup command\n%s\n' "$LINE" >> "$HOME/.zshrc"
+  info "~/.zshrc: added the mac-setup command (run: source ~/.zshrc)"
 fi
 
 # Claude Code settings: merge only our keys; the file also holds machine-specific things (hooks, theme...).

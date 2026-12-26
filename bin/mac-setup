@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# mac-setup: one entry point for the scripts in scripts/. Extra arguments go to the script.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WG_DIR="${WG_DIR:-/opt/homebrew/etc/wireguard}"
+
+usage() {
+  cat <<'MSG'
+Usage: mac-setup <command> [args]
+
+Commands:
+  brew         Homebrew and the Brewfile
+  dotfiles     Ghostty/herdr config, zsh helpers, Claude Code settings
+  tailscale    install and sign in to Tailscale
+  ssh          SSH keys and servers
+  firefox      Firefox profiles
+  vpn          Proton VPN over WireGuard (template, up, down, status)
+  help         show this text
+
+Run 'mac-setup <command> --help' for the options of a command.
+MSG
+}
+
+# Prints a script's header comment (its usage), renaming setup-X.sh to "mac-setup X".
+script_help() {
+  local name="$1" f="$REPO/scripts/setup-$1.sh"
+  echo "Usage: mac-setup $name [args]"; echo
+  awk 'NR==1{next} /^#/{sub(/^# ?/,""); print; next} {exit}' "$f" | sed "s/setup-$name\.sh/mac-setup $name/g"
+}
+
+vpn_help() {
+  echo "Usage: mac-setup vpn <template|up|down|status>"
+  echo
+  echo "  mac-setup vpn template <name>   create a config"
+  echo "  mac-setup vpn up [name]         connect (name only if you have several configs)"
+  echo "  mac-setup vpn down [name]       disconnect"
+  echo "  mac-setup vpn status            show the tunnel state (sudo wg show)"
+  echo
+  echo "template:"
+  awk 'NR==1{next} /^#/{sub(/^# ?/,""); print "  " $0; next} {exit}' "$REPO/scripts/setup-wireguard.sh" | sed 's/setup-wireguard\.sh/mac-setup vpn template/g'
+}
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+vpn() {
+  local action="${1:-}"; shift || true
+  case "$action" in
+    ""|-h|--help|help) vpn_help ;;
+    template) exec "$REPO/scripts/setup-wireguard.sh" "$@" ;;
+    status)   exec sudo wg show ;;
+    up|down)
+      local name="${1:-}" confs=()
+      if [[ -z "$name" ]]; then
+        local f
+        for f in "$WG_DIR"/*.conf; do [[ -e "$f" ]] && confs+=("$(basename "${f%.conf}")"); done
+        (( ${#confs[@]} == 1 )) || die "pick one: ${confs[*]:-none found in $WG_DIR (create one: mac-setup vpn template <name>)}"
+        name="${confs[0]}"
+      fi
+      exec sudo wg-quick "$action" "$name" ;;
+    *) die "usage: mac-setup vpn template <name> | up|down [name] | status" ;;
+  esac
+}
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  help|-h|--help)
+    case "${1:-}" in
+      "") usage ;;
+      vpn) vpn_help ;;
+      brew|dotfiles|tailscale|ssh|firefox) script_help "$1" ;;
+      *) usage >&2; die "unknown command: $1" ;;
+    esac ;;
+  brew|dotfiles|tailscale|ssh|firefox)
+    case "${1:-}" in -h|--help|help) script_help "$cmd"; exit 0 ;; esac
+    exec "$REPO/scripts/setup-$cmd.sh" "$@" ;;
+  vpn)  vpn "$@" ;;
+  *) usage >&2; die "unknown command: $cmd" ;;
+esac
