@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
+# Summary: Install and sign in to Tailscale
 # Sets up Tailscale with the open-source `tailscale` formula (CLI + tailscaled service).
 # Idempotent. Needs sudo (the daemon runs as root).
 #
-#   setup-tailscale.sh [device-name]
+#   mac-setup tailscale [device-name]
 #       Interactive login: `tailscale up` prints a URL; open it in any browser, on any device.
-#   TS_AUTHKEY=tskey-... setup-tailscale.sh [device-name]
+#   TS_AUTHKEY=tskey-... mac-setup tailscale [device-name]
 #       Unattended login (VM, no browser). The key is never stored by this script.
 set -euo pipefail
 
@@ -13,7 +14,7 @@ die()  { echo "ERROR: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
 [[ -z "$NAME" || "$NAME" =~ ^[a-z0-9-]+$ ]] || die "device name: lowercase letters, digits and - only"
 
-command -v brew >/dev/null 2>&1 || eval "$(/opt/homebrew/bin/brew shellenv)" || die "Homebrew not found; run scripts/setup-brew.sh"
+command -v brew >/dev/null 2>&1 || eval "$(/opt/homebrew/bin/brew shellenv)" || die "Homebrew not found; run mac-setup brew"
 
 # The GUI app (cask) and the formula conflict; never remove it automatically.
 if brew list --cask tailscale-app >/dev/null 2>&1; then

@@ -1,4 +1,4 @@
-# Template for a Proton VPN WireGuard config. Rendered by scripts/setup-wireguard.sh.
+# Template for a Proton VPN WireGuard config. Rendered by mac-setup vpn template.
 # No secrets here: the private key is asked for at run time and never stored in the repo.
 [Interface]
 PrivateKey = @PRIVATE_KEY@

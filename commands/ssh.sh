@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
+# Summary: SSH keys and servers
 # Per-machine SSH key management. Idempotent. Never moves private keys.
 #
-#   setup-ssh.sh <name> --generate
+#   mac-setup ssh <name> --generate
 #       This Mac: links the shared config, asks for your servers (alias, IP,
 #       user, port; saved in ~/.ssh/config.local, never committed) and creates
 #       id_ed25519_<name>. Does not touch any server.
-#   setup-ssh.sh --add-server
+#   mac-setup ssh --add-server
 #       Adds more servers to ~/.ssh/config.local.
-#   setup-ssh.sh <name> --publish
+#   mac-setup ssh <name> --publish
 #       This Mac: copies the public key to every server (needs some way in, or
 #       use --add-pubkey from another Mac). Re-run any time to verify.
-#   setup-ssh.sh --add-pubkey <file.pub | "ssh-ed25519 AAAA...">
+#   mac-setup ssh --add-pubkey <file.pub | "ssh-ed25519 AAAA...">
 #       From a Mac that already has access: registers another Mac's public key
 #       on every server.
 set -euo pipefail
+
+PROG="${MAC_SETUP_PROG:-mac-setup ssh}"
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SSH_DIR="$HOME/.ssh"
@@ -124,11 +127,11 @@ MANUAL=(); OK=(); FAIL=()
 
 # ---- Mode: register another Mac's key ---------------------------------------
 if [[ "${1:-}" == "--add-pubkey" ]]; then
-  [[ -n "${2:-}" ]] || die "usage: $0 --add-pubkey <file.pub | \"ssh-ed25519 AAAA...\">"
+  [[ -n "${2:-}" ]] || die "usage: $PROG --add-pubkey <file.pub | \"ssh-ed25519 AAAA...\">"
   if [[ -f "$2" ]]; then line="$(head -n1 "$2")"; else line="$2"; fi
   [[ "$line" == ssh-ed25519\ * ]] || die "that does not look like an ssh-ed25519 public key"
   [[ "$line" != *"'"* ]] || die "the key contains a single quote"
-  [[ -f "$CONFIG" ]] || die "no ~/.ssh/config on this Mac; run $0 <name> first"
+  [[ -f "$CONFIG" ]] || die "no ~/.ssh/config on this Mac; run $PROG <name> first"
   for h in $(list_targets); do
     info "$h"
     if push_pubkey "$h" "$line"; then OK+=("$h"); else FAIL+=("$h"); fi
@@ -144,9 +147,9 @@ if [[ "${1:-}" == "--add-server" ]]; then add_servers; exit 0; fi
 # ---- Modes: --generate / --publish ------------------------------------------
 NAME="${1:-}"; MODE="${2:-}"
 [[ "$NAME" =~ ^[a-z0-9]+$ && ( "$MODE" == "--generate" || "$MODE" == "--publish" ) ]] \
-  || die "usage: $0 <name> --generate | --publish   (name: lowercase/digits, e.g. macmini)
-       $0 --add-server
-       $0 --add-pubkey <file.pub | \"ssh-ed25519 AAAA...\">"
+  || die "usage: $PROG <name> --generate | --publish   (name: lowercase/digits, e.g. macmini)
+       $PROG --add-server
+       $PROG --add-pubkey <file.pub | \"ssh-ed25519 AAAA...\">"
 KEY="$SSH_DIR/id_ed25519_$NAME"
 
 if [[ "$MODE" == "--generate" ]]; then
@@ -173,16 +176,16 @@ if [[ "$MODE" == "--generate" ]]; then
   head -n1 "$KEY.pub"
   echo
   echo "Next, authorize it on the servers, either:"
-  echo "  - from another Mac that has access: scripts/setup-ssh.sh --add-pubkey \"<line above>\""
-  echo "  - or here, if you can already reach them: scripts/setup-ssh.sh $NAME --publish"
+  echo "  - from another Mac that has access: mac-setup ssh --add-pubkey \"<line above>\""
+  echo "  - or here, if you can already reach them: mac-setup ssh $NAME --publish"
   for m in "${MANUAL[@]:-}"; do [[ -n "$m" ]] && echo "MANUAL: $m"; done
   exit 0
 fi
 
 # --publish
-[[ -f "$KEY.pub" ]] || die "no $KEY.pub; run: $0 $NAME --generate"
+[[ -f "$KEY.pub" ]] || die "no $KEY.pub; run: $PROG $NAME --generate"
 [[ -L "$CONFIG" && "$(readlink "$CONFIG")" == "$REPO_CONFIG" && -f "$LOCAL" ]] \
-  || die "shared config not installed; run: $0 $NAME --generate"
+  || die "shared config not installed; run: $PROG $NAME --generate"
 PUB="$(head -n1 "$KEY.pub")"
 info "registering the public key on each server"
 for h in $(list_targets); do
@@ -208,9 +211,9 @@ if [[ ${#FAIL[@]} -gt 0 ]]; then
 
 This Mac cannot reach those servers yet. From a Mac that already has access, run:
 
-  scripts/setup-ssh.sh --add-pubkey "$PUB"
+  mac-setup ssh --add-pubkey "$PUB"
 
-then re-run here to verify: scripts/setup-ssh.sh $NAME --publish
+then re-run here to verify: mac-setup ssh $NAME --publish
 MSG
   exit 1
 fi

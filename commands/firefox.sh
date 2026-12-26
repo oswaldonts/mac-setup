@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
+# Summary: Firefox profiles
 # Firefox profiles, each with its own Dock icon. Interactive, generic (no names in the repo).
 #
-#   setup-firefox.sh            Wizard: create a profile (name, icon), then ask for another.
-#   setup-firefox.sh restore    Recreate every saved profile and its app (new Mac).
-#   setup-firefox.sh login [n]  Open profile(s) at the Sync sign-in page; you type the credentials.
-#   setup-firefox.sh list       Show saved profiles.
+#   mac-setup firefox            Wizard: create a profile (name, icon), then ask for another.
+#   mac-setup firefox restore    Recreate every saved profile and its app (new Mac).
+#   mac-setup firefox login [n]  Open profile(s) at the Sync sign-in page; you type the credentials.
+#   mac-setup firefox list       Show saved profiles.
 #
 # Each profile is a classic named profile (own folder, launched with -P, own instance) plus a small
 # app in ~/Applications whose icon is the one you chose. These profiles do NOT appear in Firefox's
@@ -12,6 +13,8 @@
 # lines of "name|/path/to/icon.png" (icon optional). Back that file and your icons up yourself.
 # macOS protects Firefox's data folder, so it is never read: Firefox is launched through `open`.
 set -euo pipefail
+
+PROG="${MAC_SETUP_PROG:-mac-setup firefox}"
 
 CONF_DIR="$HOME/.config/mac-setup"
 LIST="$CONF_DIR/firefox-profiles"
@@ -23,7 +26,7 @@ IN="${SETUP_INPUT:-/dev/tty}"
 
 die()  { echo "ERROR: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
-[[ -d "$FF_APP" ]] || die "Firefox not found (run scripts/setup-brew.sh)"
+[[ -d "$FF_APP" ]] || die "Firefox not found (run mac-setup brew)"
 mkdir -p "$CONF_DIR" "$APPS"; touch "$LIST"
 
 valid() { [[ "$1" =~ ^[A-Za-z0-9_-]+$ ]]; }
@@ -96,7 +99,7 @@ wizard() {
     printf '%s|%s\n' "$name" "$icon" >> "$LIST"
     yes_no "Create another profile? [y/N] " n || break
   done
-  echo; echo "Next:"; echo "  $0 login      sign in to Firefox Sync in each profile"
+  echo; echo "Next:"; echo "  $PROG login      sign in to Firefox Sync in each profile"
   echo "  open ~/Applications   drag the apps to the Dock"
 }
 
@@ -114,14 +117,14 @@ case "${1:-}" in
     saved | while IFS='|' read -r n icon; do
       create_profile "$n"; build_app "$n" "$icon"
     done
-    echo; echo "Next: $0 login" ;;
+    echo; echo "Next: $PROG login" ;;
   login)
     exec 3<"$IN"; found=0
     while IFS='|' read -r n icon; do
       if [[ -z "${2:-}" || "${2:-}" == "$n" ]]; then login_one "$n" <&3; found=1; fi
     done < <(saved)
-    [[ $found -eq 1 ]] || die "no saved profile${2:+ named '$2'}; run: $0"
+    [[ $found -eq 1 ]] || die "no saved profile${2:+ named '$2'}; run: $PROG"
     echo; echo "Done. Sync brings bookmarks, history, tabs and settings by itself." ;;
   list) saved | while IFS='|' read -r n icon; do echo "$n  ${icon:+(icon: $icon)}"; done ;;
-  *) die "usage: $0 [new] | restore | login [name] | list" ;;
+  *) die "usage: $PROG [new] | restore | login [name] | list" ;;
 esac

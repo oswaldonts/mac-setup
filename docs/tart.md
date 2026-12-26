@@ -1,5 +1,7 @@
 # Tart
 
+> Not in use for now: `tart` is commented out in the `Brewfile`. Install it by hand (`brew install tart`) if you want to try this.
+
 Throwaway macOS VMs to try scripts and configs without touching your real Mac.
 Apple Silicon only. Docker and Apple `container` run Linux, not macOS, so a VM is the way.
 Docs: https://github.com/cirruslabs/tart
@@ -36,7 +38,7 @@ tart clone ghcr.io/cirruslabs/macos-tahoe-vanilla:latest mac-test
 
 | Image | Contents | Use it to |
 | --- | --- | --- |
-| `vanilla` | bare macOS, no Homebrew | test `scripts/setup-brew.sh` from scratch |
+| `vanilla` | bare macOS, no Homebrew | test `bin/mac-setup brew` from scratch |
 | `base` | vanilla + Homebrew and common tools | skip the brew install |
 
 - The disk is 50 GB (sparse; about 38 GB used here) and the cached image about 28 GB. Check free disk space first.
@@ -75,10 +77,12 @@ Inside the VM it should appear at `/Volumes/My Shared Files/mac-setup`, read-onl
 
 ```bash
 cp -R "/Volumes/My Shared Files/mac-setup" ~/mac-setup
-cd ~/mac-setup && scripts/setup-brew.sh
+cd ~/mac-setup && bin/mac-setup brew
 ```
 
-The copy matters: `scripts/setup-ssh.sh` and `scripts/setup-dotfiles.sh` link files in `$HOME` to the repo path, so it must be stable and writable.
+Inside the VM `mac-setup` is not on the PATH until `bin/mac-setup dotfiles` has run and you open a new shell, so call it as `bin/mac-setup` from the copy.
+
+The copy matters: `ssh` and `dotfiles` link files in `$HOME` to the repo path, so it must be stable and writable.
 
 **From the host**: `scp -r ~/projects/mac-setup admin@$(tart ip mac-test):~/`
 
@@ -103,7 +107,7 @@ tart delete mac-test && tart clone mac-test-clean mac-test
 Never point tests at real servers. Either use a throwaway HOME:
 
 ```bash
-mkdir /tmp/fakehome && HOME=/tmp/fakehome scripts/setup-ssh.sh test --generate
+mkdir /tmp/fakehome && HOME=/tmp/fakehome bin/mac-setup ssh test --generate
 ```
 
 or run a Linux container with `sshd` (Docker or Apple's `container`) and add it as a server alias.

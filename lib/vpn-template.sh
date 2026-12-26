@@ -1,13 +1,5 @@
 #!/usr/bin/env bash
-# Creates a WireGuard tunnel config for Proton VPN from wireguard/proton.conf.template.
-# Asks for each value (defaults in brackets); the private key is read silently and only
-# written to the generated file (mode 600, outside the repo). Nothing is connected here.
-#
-#   setup-wireguard.sh <name>      e.g. proton-us   ->  $(brew --prefix)/etc/wireguard/proton-us.conf
-#
-# Where to get the values: Proton VPN web > Downloads > WireGuard configuration, pick a server,
-# create it and open the .conf (do not commit it). PrivateKey, [Peer] PublicKey and Endpoint
-# are in that file. Address/DNS are normally the defaults.
+# Internal helper of `mac-setup vpn template <name>` (see commands/vpn.sh for the usage text).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,10 +7,10 @@ TEMPLATE="$REPO/wireguard/proton.conf.template"
 NAME="${1:-}"
 die()  { echo "ERROR: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
-[[ "$NAME" =~ ^[a-z0-9-]{1,15}$ ]] || die "usage: $0 <name>   (lowercase letters, digits and -, max 15; e.g. proton-us)"
+[[ "$NAME" =~ ^[a-z0-9-]{1,15}$ ]] || die "usage: mac-setup vpn template <name>   (lowercase letters, digits and -, max 15; e.g. proton-us)"
 [[ -f "$TEMPLATE" ]] || die "missing $TEMPLATE"
 
-command -v brew >/dev/null 2>&1 || eval "$(/opt/homebrew/bin/brew shellenv)" || die "Homebrew not found; run scripts/setup-brew.sh"
+command -v brew >/dev/null 2>&1 || eval "$(/opt/homebrew/bin/brew shellenv)" || die "Homebrew not found; run mac-setup brew"
 brew list --formula wireguard-tools >/dev/null 2>&1 || { info "Installing wireguard-tools"; brew install wireguard-tools; }
 
 DIR="${WG_DIR:-$(brew --prefix)/etc/wireguard}"
@@ -42,7 +34,7 @@ ask() {
   done
 }
 
-echo "Proton VPN WireGuard values (see the header of this script for where to find them)."
+echo "Proton VPN WireGuard values (where to find them: mac-setup vpn --help)."
 ask PRIVATE_KEY "Interface PrivateKey (hidden)" "" "$KEY_RE" secret
 ask ADDRESS   "Interface Address" "10.2.0.2/32" '^[0-9.]+/[0-9]+$'
 ask DNS       "Interface DNS" "10.2.0.1" '^[0-9.]+$'
@@ -69,9 +61,9 @@ info "Wrote $OUT (mode 600)"
 cat <<MSG
 
 Use it:
-  sudo wg-quick up   $OUT
-  sudo wg-quick down $OUT
-  sudo wg show                  # check the handshake
+  mac-setup vpn up $NAME
+  mac-setup vpn down $NAME
+  mac-setup vpn status          # check the handshake
 
 Notes:
   - Full tunnel (AllowedIPs 0.0.0.0/0): all traffic goes through Proton while it is up.

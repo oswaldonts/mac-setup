@@ -4,17 +4,20 @@ Reproducible environment for my Macs. Small on purpose.
 
 ## The `mac-setup` command
 
-Every script in `scripts/` is also available as `mac-setup <command>` (`brew`, `dotfiles`, `tailscale`, `ssh`, `firefox`, `vpn`); run `mac-setup help`. It is on your PATH after `scripts/setup-dotfiles.sh` and a new shell. Arguments pass through, e.g. `mac-setup ssh macmini --generate`.
+Everything in this repo is driven by one CLI: `mac-setup <command>`. `mac-setup help` lists the commands and `mac-setup <command> --help` shows the options of one. It is on your PATH after `mac-setup dotfiles` and a new shell; on a fresh Mac run it as `bin/mac-setup` from the repo.
+
+Layout: `bin/mac-setup` is only the dispatcher. Each command is a file in `commands/<name>.sh`, found automatically (its `# Summary:` line is the list entry and its header comment is the `--help`). To add a command, add a file there. `lib/` holds internal helpers (not commands). `disabled/` holds commands that are not in use.
 
 ## New Mac
 
 ```bash
 git clone https://github.com/oswaldonts/mac-setup.git ~/projects/mac-setup && cd ~/projects/mac-setup
-scripts/setup-brew.sh                       # Homebrew + Brewfile
-scripts/setup-tailscale.sh [device-name]   # sign in (see Tailscale below)
-scripts/setup-ssh.sh macmini --generate     # asks for your servers (alias, IP, user, port), creates id_ed25519_macmini
+bin/mac-setup brew                  # Homebrew + Brewfile
+bin/mac-setup dotfiles              # also puts mac-setup on your PATH; open a new terminal after this
+mac-setup tailscale [device-name]   # sign in (see Tailscale below)
+mac-setup ssh macmini --generate     # asks for your servers (alias, IP, user, port), creates id_ed25519_macmini
 # authorize the key (see below), then:
-scripts/setup-ssh.sh macmini --publish      # copies the key to the servers / verifies access
+mac-setup ssh macmini --publish      # copies the key to the servers / verifies access
 ```
 
 All scripts are idempotent. They never overwrite keys or a different `~/.ssh/config`. The full checklist (what lives where, what to back up): [docs/new-mac.md](docs/new-mac.md).
@@ -24,7 +27,7 @@ All scripts are idempotent. They never overwrite keys or a different `~/.ssh/con
 `--generate` never touches a server and prints the public key. A fresh Mac cannot reach the servers yet, so from a Mac that already has access run:
 
 ```bash
-scripts/setup-ssh.sh --add-pubkey "ssh-ed25519 AAAA..."
+mac-setup ssh --add-pubkey "ssh-ed25519 AAAA..."
 ```
 
 Then run `--publish` on the new Mac to verify. `--publish` also copies the key itself when the Mac can already reach the servers (password or another key).
@@ -39,7 +42,7 @@ Then run `--publish` on the new Mac to verify. `--publish` also copies the key i
 ## Dotfiles
 
 ```bash
-scripts/setup-dotfiles.sh    # links Ghostty's and herdr's config, loads the zsh keybindings from ~/.zshrc, merges the Claude Code settings
+mac-setup dotfiles    # links Ghostty's and herdr's config, loads the zsh keybindings from ~/.zshrc, merges the Claude Code settings
 ```
 
 - `dotfiles/ghostty/config`: Option composes accents (`Option+e`, then the vowel), `Option+Delete` / `Option+←/→` move by words, `Cmd+Z` / `Cmd+Shift+Z` undo / redo in the shell line, `Cmd+Option+←/→` switch tabs, `Cmd+K` clears the screen (sends `ctrl+l`); every Ghostty window opens herdr (`command = /opt/homebrew/bin/herdr`; escape hatch: `ghostty -e zsh`); `ssh` installs the `xterm-ghostty` terminfo on any server (or falls back to `xterm-256color`), so `nano` works even when connecting by IP.
@@ -52,10 +55,10 @@ scripts/setup-dotfiles.sh    # links Ghostty's and herdr's config, loads the zsh
 ## Firefox profiles
 
 ```bash
-scripts/setup-firefox.sh            # wizard: asks name + icon (PNG), creates the profile and a Dock app, asks for another
-scripts/setup-firefox.sh restore    # new Mac: recreate every saved profile and app
-scripts/setup-firefox.sh login      # open each profile at the Sync sign-in page, one at a time
-scripts/setup-firefox.sh list
+mac-setup firefox            # wizard: asks name + icon (PNG), creates the profile and a Dock app, asks for another
+mac-setup firefox restore    # new Mac: recreate every saved profile and app
+mac-setup firefox login      # open each profile at the Sync sign-in page, one at a time
+mac-setup firefox list
 ```
 
 - The list of profiles is stored in `~/.config/mac-setup/firefox-profiles` (not in the repo, so the repo stays generic). Back it up, and keep your icon PNGs somewhere stable (e.g. iCloud).
@@ -68,8 +71,8 @@ scripts/setup-firefox.sh list
 Uses the open-source `tailscale` formula (CLI + `tailscaled` service), managed from the terminal.
 
 ```bash
-scripts/setup-tailscale.sh [device-name]                    # prints a login URL; open it in any browser
-TS_AUTHKEY=tskey-... scripts/setup-tailscale.sh [name]      # no browser (VM); key from the admin console, never commit it
+mac-setup tailscale [device-name]                    # prints a login URL; open it in any browser
+TS_AUTHKEY=tskey-... mac-setup tailscale [name]      # no browser (VM); key from the admin console, never commit it
 ```
 
 It does not coexist with the Tailscale app (cask): the script refuses to run if the app is installed.
@@ -88,7 +91,7 @@ mac-setup vpn up                         # also: down, status; `vpn up` is a sho
 ## Passwords
 
 <!-- Not used for now (commented out in the Brewfile).
-Proton Pass CLI is in the Brewfile. Log in once per Mac: `scripts/setup-proton-pass.sh`. See [docs/proton-pass-cli.md](docs/proton-pass-cli.md).
+Proton Pass CLI is in the Brewfile. Log in once per Mac: `disabled/proton-pass.sh`. See [docs/proton-pass-cli.md](docs/proton-pass-cli.md).
 -->
 
 ## Testing
@@ -100,4 +103,4 @@ Try things on a throwaway macOS VM instead of your real Mac (new dependencies, s
 ## Rules
 
 - No secrets in Git.
-- To add a server: `scripts/setup-ssh.sh --add-server`, then `--publish`.
+- To add a server: `mac-setup ssh --add-server`, then `--publish`.

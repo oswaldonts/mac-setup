@@ -4,7 +4,7 @@ Terminal workspace manager for AI coding agents: it keeps terminals (and the age
 Docs: https://herdr.dev/llms.txt (index of the raw docs for the installed version).
 
 > Written for herdr 0.9.5 from its official docs. The shortcuts marked *mine* are in `dotfiles/herdr/config.toml`
-> (installed by `scripts/setup-dotfiles.sh`). Anything not listed there was not tested here. When in doubt:
+> (installed by `mac-setup dotfiles`). Anything not listed there was not tested here. When in doubt:
 > `herdr --help`, `prefix+?` inside herdr, or `herdr config check`.
 
 ## 1. Concepts
@@ -163,7 +163,7 @@ herdr agent focus <target>
 - `prefix+q` detaches and closes that Ghostty window; the session keeps running.
 - Inside herdr `TERM` is `xterm-256color`, so `ssh` + `nano` should not hit the `xterm-ghostty` error (*not tested from a herdr pane*).
 - Escape hatch if herdr breaks: `ghostty -e zsh` from another terminal, or comment the `command` line and reload with `Cmd+Shift+,`.
-- Needs herdr installed first: it is in the `Brewfile` (`brew "herdr"`), so `scripts/setup-brew.sh` installs it.
+- Needs herdr installed first: it is in the `Brewfile` (`brew "herdr"`), so `mac-setup brew` installs it.
 
 ## 9. Config
 
@@ -171,5 +171,5 @@ herdr agent focus <target>
 - Validate: `herdr config check`. Apply without restarting: `herdr server reload-config` (or `prefix+shift+r`).
 - If a custom `[keys]` block misbehaves: `herdr config reset-keys` backs up the file and removes it.
 - Key reference with every option and default: `curl -fsSL https://raw.githubusercontent.com/herdrdev/herdr/v0.9.5/docs/next/website/src/data/config-reference.json`.
-- If changing settings from herdr's own menu replaces the symlink with a regular file, re-run `scripts/setup-dotfiles.sh`
+- If changing settings from herdr's own menu replaces the symlink with a regular file, re-run `mac-setup dotfiles`
   (it tells you how to switch). *Not checked whether herdr does this.*

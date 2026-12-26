@@ -8,9 +8,8 @@ Goal: replacing or resetting a Mac costs little. Everything is either in this re
 | --- | --- | --- |
 | Apps and Mac config | this repo | the steps in section 3 |
 | Project code | your Git remotes | `git clone` |
-| Passwords and secrets | Proton Pass | `scripts/setup-proton-pass.sh`, then log in |
-| Firefox bookmarks, passwords | Firefox Sync | `scripts/setup-firefox.sh restore`, then `login` |
-| SSH keys | one per Mac, never copied | `scripts/setup-ssh.sh --generate`, then authorize and `--publish` (README) |
+| Firefox bookmarks, passwords | Firefox Sync | `mac-setup firefox restore`, then `login` |
+| SSH keys | one per Mac, never copied | `mac-setup ssh --generate`, then authorize and `--publish` (README) |
 | Firefox profile list and icons | `~/.config/mac-setup/firefox-profiles` and your PNGs | **not in the repo**: back them up (e.g. iCloud) |
 | Documents, photos, anything else | Time Machine or iCloud | **not covered by this repo** |
 
@@ -20,11 +19,10 @@ The repo is public: no keys needed to clone it.
 
 ```bash
 git clone https://github.com/oswaldonts/mac-setup.git ~/projects/mac-setup && cd ~/projects/mac-setup
-scripts/setup-brew.sh          # Homebrew + Brewfile (apps and formulae)
-scripts/setup-dotfiles.sh      # Ghostty, herdr, zsh keybinding, Claude Code settings
-scripts/setup-ssh.sh <name> --generate   # then authorize the key and --publish (see README)
-scripts/setup-proton-pass.sh   # log in to Proton Pass
-scripts/setup-firefox.sh restore
+bin/mac-setup brew      # Homebrew + Brewfile (apps and formulae)
+bin/mac-setup dotfiles  # Ghostty, herdr, zsh, Claude Code settings, mac-setup on PATH (then open a new terminal)
+mac-setup ssh <name> --generate   # then authorize the key and --publish (see README)
+mac-setup firefox restore
 ```
 
 `git` comes with the Xcode command line tools; macOS offers to install them the first time you run it.

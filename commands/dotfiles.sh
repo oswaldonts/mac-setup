@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
+# Summary: Ghostty/herdr config, zsh helpers, Claude Code settings
 # Installs the dotfiles in dotfiles/. Idempotent. Never overwrites a different file.
 #
-#   setup-dotfiles.sh
+#   mac-setup dotfiles
 #       - ~/.config/ghostty/config  -> symlink to dotfiles/ghostty/config
 #       - ~/.config/herdr/config.toml -> symlink to dotfiles/herdr/config.toml
 #       - ~/.zshrc                  -> adds one line that sources dotfiles/zsh/keybindings.zsh

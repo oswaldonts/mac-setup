@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
+# Summary: Homebrew and the Brewfile
 # Installs Homebrew (if missing) and everything in the Brewfile. Idempotent.
 #
-#   setup-brew.sh
+#   mac-setup brew
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -32,6 +33,6 @@ brew bundle --file="$REPO/Brewfile"
 cat <<'MSG'
 
 Done. Manual steps left:
-  - Sign in to Tailscale (needed to reach your servers): scripts/setup-tailscale.sh [device-name]
-  - Then run: scripts/setup-ssh.sh <name> --generate   (see README)
+  - Sign in to Tailscale (needed to reach your servers): mac-setup tailscale [device-name]
+  - Then run: mac-setup ssh <name> --generate   (see README)
 MSG

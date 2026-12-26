@@ -6,7 +6,7 @@ set -euo pipefail
 die()  { echo "ERROR: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
 
-command -v pass-cli >/dev/null 2>&1 || die "pass-cli not found. Run scripts/setup-brew.sh first."
+command -v pass-cli >/dev/null 2>&1 || die "pass-cli not found. Run mac-setup brew first."
 
 if pass-cli info >/dev/null 2>&1; then
   info "Already logged in."

@@ -6,7 +6,7 @@ Docs: https://protonpass.github.io/pass-cli/
 > Everything below comes from `pass-cli --help` (version 2.8.2). Anything marked *unverified* was not
 > tested against a real account. When in doubt: `pass-cli <command> --help`.
 
-## 1. Log in (manual, once per Mac; or run `scripts/setup-proton-pass.sh`)
+## 1. Log in (manual, once per Mac; or run `disabled/proton-pass.sh`)
 
 ```bash
 pass-cli login          # opens a web login in the browser
@@ -69,11 +69,11 @@ pass-cli inject -i template.txt -o out.txt   # fills secret references in a temp
   and the docs before relying on it.
 - Keep the `.env` / template free of real values: only references. Output files from `inject` are secrets, delete them after use.
 
-Idea for this repo (unverified): feed `TS_AUTHKEY` to `scripts/setup-tailscale.sh` from an item instead of pasting it:
+Idea for this repo (unverified): feed `TS_AUTHKEY` to `mac-setup tailscale` from an item instead of pasting it:
 
 ```bash
 TS_AUTHKEY="$(pass-cli item view --vault-name "Vault name" --item-title "Tailscale key" --field password)" \
-  scripts/setup-tailscale.sh macmini
+  mac-setup tailscale macmini
 ```
 
 ## 7. Create and edit
